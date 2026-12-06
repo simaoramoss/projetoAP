@@ -142,7 +142,7 @@ static void libertarBike(Loja *loja, const Aluguer *a)
     }
 }
 
-/* Funcionalidade 7: regista o levantamento de uma bicicleta.
+/* Funcionalidade 5: regista o levantamento de uma bicicleta.
    O utilizador escolhe o tipo e o sistema atribui a primeira disponivel. */
 void registarLevantamento(Loja *loja)
 {
@@ -184,7 +184,7 @@ void registarLevantamento(Loja *loja)
     imprimirTalao(a, stdout);
 }
 
-/* Funcionalidade 8: regista a devolucao, calcula o valor e mostra o talao */
+/* Funcionalidade 6: regista a devolucao, calcula o valor e mostra o talao */
 void registarDevolucao(Loja *loja)
 {
     Aluguer *a = NULL;
@@ -210,7 +210,7 @@ void registarDevolucao(Loja *loja)
     imprimirTalao(a, stdout);
 }
 
-/* Funcionalidade 9: cancela um aluguer registado por engano.
+/* Funcionalidade 8: cancela um aluguer registado por engano.
    O aluguer fica marcado como cancelado e nao entra na faturacao. */
 void cancelarAluguer(Loja *loja)
 {

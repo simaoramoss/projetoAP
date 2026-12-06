@@ -51,31 +51,6 @@ int lerInteiro(const char *msg, int min, int max)
     return (int)valor;
 }
 
-/* Pede um numero real entre min e max (inclusive); aceita ponto ou virgula */
-float lerFloat(const char *msg, float min, float max)
-{
-    char linha[MAX_LINHA] = "";
-    char *fim = NULL;
-    char *virgula = NULL;
-    float valor = 0.0f;
-    int valido = 0;
-
-    /* repetir ate o utilizador escrever um numero dentro dos limites */
-    do {
-        printf("%s", msg);
-        lerLinha(linha, MAX_LINHA);
-        /* trocar a virgula decimal por ponto, que e o que o strtod espera */
-        virgula = strchr(linha, ',');
-        if (virgula != NULL)
-            *virgula = '.';
-        valor = (float)strtod(linha, &fim);
-        valido = (fim != linha && *fim == '\0' && valor >= min && valor <= max);
-        if (!valido)
-            printf("Valor invalido (deve estar entre %.2f e %.2f).\n", min, max);
-    } while (!valido);
-    return valor;
-}
-
 /* Pede uma letra que pertenca a string validos (em minusculas) */
 char lerOpcaoChar(const char *msg, const char *validos)
 {
@@ -147,9 +122,9 @@ static time_t criarTempo(int dia, int mes, int ano, int hora, int min, int seg)
     return mktime(&t);
 }
 
-/* Pede um dia (dd/mm/aaaa). Se fimDoDia != 0 devolve as 23:59:59 desse dia,
-   caso contrario as 00:00:00 (util para intervalos de datas). */
-time_t lerDia(const char *msg, int fimDoDia)
+/* Pede um dia (dd/mm/aaaa). Se ultimoSegundo != 0 devolve as 23:59:59
+   desse dia, caso contrario as 00:00:00 (util para intervalos de datas). */
+time_t lerDia(const char *msg, int ultimoSegundo)
 {
     char linha[MAX_LINHA] = "";
     char lixo = '\0';
@@ -166,8 +141,8 @@ time_t lerDia(const char *msg, int fimDoDia)
             printf("Data invalida.\n");
     } while (!valido);
 
-    if (fimDoDia)
-        return criarTempo(dia, mes, ano, 23, 59, 59);
+    if (ultimoSegundo)
+        return criarTempo(dia, mes, ano, HORA_FIM_DIA, MINUTO_FIM_HORA, MINUTO_FIM_HORA);
     return criarTempo(dia, mes, ano, 0, 0, 0);
 }
 
@@ -199,6 +174,18 @@ time_t lerMomento(const char *msg)
     if (confirmar("Usar a data/hora atual?"))
         return time(NULL);
     return lerDataHora(msg);
+}
+
+/* Devolve o ultimo segundo (23:59:59) do dia a que pertence t */
+time_t fimDoDia(time_t t)
+{
+    struct tm info = *localtime(&t);
+
+    info.tm_hour = HORA_FIM_DIA;
+    info.tm_min = MINUTO_FIM_HORA;
+    info.tm_sec = MINUTO_FIM_HORA;
+    info.tm_isdst = -1;
+    return mktime(&info);
 }
 
 /* Escreve em buf a data t como texto; t == 0 significa "sem data" */

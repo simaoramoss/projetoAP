@@ -19,15 +19,6 @@ int existemDadosGravados(void)
     return 1;
 }
 
-/* Calcula a data de fim de vida por omissao (registo + VIDA_UTIL_ANOS) */
-static time_t terminusPorOmissao(time_t registo)
-{
-    struct tm t = *localtime(&registo);
-
-    t.tm_year += VIDA_UTIL_ANOS;
-    return mktime(&t);
-}
-
 /* Funcionalidade 1: le a frota inicial do ficheiro de texto.
    Linhas que nao sejam "<id> <tipo> <estado>" validos (cabecalho, linhas
    em branco) sao ignoradas. Devolve 0 em caso de erro. */
@@ -60,19 +51,20 @@ static int lerFrotaInicial(Loja *loja)
             printf("Aviso: linha ignorada por ser invalida: %s", linha);
             continue;
         }
-        /* validar a capacidade (as terminadas nao ocupam lugar) */
-        if (estado != ESTADO_TERMINADA && contarAtivas(loja) >= CAPACIDADE_MAX) {
+        /* validar que a frota nao excede a capacidade maxima */
+        if (loja->numBikes >= CAPACIDADE_MAX) {
             ignoradas++;
             continue;
         }
 
-        b = adicionarBike(loja, id, tipo, estado, agora, terminusPorOmissao(agora));
+        b = adicionarBike(loja, id, tipo, estado, agora);
         if (b == NULL) {
             printf("Erro: memoria insuficiente.\n");
             fclose(f);
             return 0;
         }
-        /* bicicletas ja alugadas: criar o aluguer com inicio na instalacao */
+        /* bicicletas ja alugadas: criar o aluguer com inicio na instalacao,
+           para que possam ser devolvidas como as restantes */
         if (estado == ESTADO_ALUGADA && adicionarAluguer(loja, id, tipo, agora) == NULL) {
             printf("Erro: memoria insuficiente.\n");
             fclose(f);
@@ -147,13 +139,12 @@ int carregarDados(Loja *loja)
     FILE *f = NULL;
     int ok = 1;
 
-    /* --- bicicletas: contador, proximo id e vetor --- */
+    /* --- bicicletas: contador e vetor --- */
     f = fopen(FICH_BIKES_BIN, "rb");
     if (f == NULL)
         return 0;
     ok = fread(&loja->numBikes, sizeof(int), 1, f) == 1
-         && fread(&loja->proximoIdBike, sizeof(int), 1, f) == 1
-         && loja->numBikes >= 0;
+         && loja->numBikes >= 0 && loja->numBikes <= CAPACIDADE_MAX;
     if (ok) {
         /* reservar espaco para as bicicletas lidas e mais um bloco livre */
         loja->capBikes = loja->numBikes + BLOCO_MEMORIA;
@@ -193,7 +184,7 @@ int carregarDados(Loja *loja)
     return ok;
 }
 
-/* Funcionalidade 20: grava todos os dados em ficheiros binarios.
+/* Funcionalidade 17: grava todos os dados em ficheiros binarios.
    Devolve 0 em caso de erro. */
 int gravarDados(const Loja *loja)
 {
@@ -205,7 +196,6 @@ int gravarDados(const Loja *loja)
     if (f == NULL)
         return 0;
     ok = fwrite(&loja->numBikes, sizeof(int), 1, f) == 1
-         && fwrite(&loja->proximoIdBike, sizeof(int), 1, f) == 1
          && fwrite(loja->bikes, sizeof(Bicicleta), loja->numBikes, f)
             == (size_t)loja->numBikes;
     /* o fclose tambem pode falhar (ex.: disco cheio) */

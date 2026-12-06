@@ -2,7 +2,7 @@
  * main.c - BikeRent: gestao de aluguer de bicicletas.
  * Projeto Pratico de Algoritmos e Programacao 2026/27.
  *
- * Menus da aplicacao: balcao (componente operacional), gestao e listagens.
+ * Menus da aplicacao: balcao, manutencao e listagens.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,7 +17,7 @@
 /* Opcoes do menu principal */
 #define OP_SAIR      0
 #define OP_BALCAO    1
-#define OP_GESTAO    2
+#define OP_MANUTENCAO 2
 #define OP_LISTAGENS 3
 #define OP_GRAVAR    4
 
@@ -41,7 +41,7 @@ static void lerIntervalo(time_t *ini, time_t *fim)
     } while (*fim < *ini);
 }
 
-/* Funcionalidade 18: consulta um aluguer a partir do seu numero */
+/* Funcionalidade 7: consulta um aluguer a partir do seu numero */
 static void consultarAluguer(Loja *loja)
 {
     int numero = lerInteiro("\nNumero do aluguer: ", 1, INT_MAX);
@@ -53,7 +53,7 @@ static void consultarAluguer(Loja *loja)
         return;
     }
     imprimirTalao(a, stdout);
-    /* funcionalidade 19: gravar o que foi mostrado, se pedido */
+    /* funcionalidade 16: gravar o que foi mostrado, se pedido */
     f = perguntarGravarListagem();
     if (f != NULL) {
         imprimirTalao(a, f);
@@ -98,30 +98,22 @@ static void menuBalcao(Loja *loja)
     } while (op != 0);
 }
 
-/* Componente de gestao: frota e precos */
-static void menuGestao(Loja *loja)
+/* Manutencao das bicicletas (funcionalidade 9) */
+static void menuManutencao(Loja *loja)
 {
     int op = 0;
 
     /* repetir o menu ate ser escolhida a opcao de voltar */
     do {
-        printf("\n----- GESTAO -----\n");
-        printf("1 - Registar nova bicicleta\n");
-        printf("2 - Colocar bicicleta nova em servico\n");
-        printf("3 - Eliminar bicicleta (fim de vida)\n");
-        printf("4 - Marcar bicicleta para manutencao\n");
-        printf("5 - Terminar/reverter manutencao\n");
-        printf("6 - Alterar precos\n");
+        printf("\n----- MANUTENCAO -----\n");
+        printf("1 - Marcar bicicleta para manutencao\n");
+        printf("2 - Terminar/reverter manutencao\n");
         printf("0 - Voltar\n");
-        op = lerInteiro("Opcao: ", 0, 6);
+        op = lerInteiro("Opcao: ", 0, 2);
 
         switch (op) {
-        case 1: registarNovaBike(loja); break;
-        case 2: colocarEmServico(loja); break;
-        case 3: eliminarBike(loja); break;
-        case 4: marcarManutencao(loja); break;
-        case 5: reverterManutencao(loja); break;
-        case 6: alterarPrecos(loja); break;
+        case 1: marcarManutencao(loja); break;
+        case 2: reverterManutencao(loja); break;
         default: break;
         }
         if (op != 0)
@@ -135,13 +127,14 @@ static void menuListagens(Loja *loja)
 {
     int op = 0;
     time_t ini = 0, fim = 0;
+    time_t dia = 0;
     FILE *f = NULL;
 
     /* repetir o menu ate ser escolhida a opcao de voltar */
     do {
         printf("\n----- LISTAGENS E ESTATISTICAS -----\n");
         printf("1 - Todas as bicicletas e respetivo estado\n");
-        printf("2 - Alugueres realizados num intervalo de datas\n");
+        printf("2 - Alugueres realizados num dia\n");
         printf("3 - Alugueres em curso\n");
         printf("4 - Total faturado entre duas datas\n");
         printf("5 - Tipo de bicicleta mais alugado num intervalo\n");
@@ -150,8 +143,10 @@ static void menuListagens(Loja *loja)
         printf("0 - Voltar\n");
         op = lerInteiro("Opcao: ", 0, 7);
 
-        /* as opcoes 2, 4 e 5 precisam de um intervalo de datas */
-        if (op == 2 || op == 4 || op == 5)
+        /* a opcao 2 precisa de um dia; as 4 e 5 de um intervalo de datas */
+        if (op == 2)
+            dia = lerDia("Dia", 0);
+        if (op == 4 || op == 5)
             lerIntervalo(&ini, &fim);
 
         switch (op) {
@@ -161,9 +156,9 @@ static void menuListagens(Loja *loja)
             if (f != NULL) listarBikes(loja, f);
             break;
         case 2:
-            listarAlugueresIntervalo(loja, stdout, ini, fim);
+            listarAlugueresDia(loja, stdout, dia);
             f = perguntarGravarListagem();
-            if (f != NULL) listarAlugueresIntervalo(loja, f, ini, fim);
+            if (f != NULL) listarAlugueresDia(loja, f, dia);
             break;
         case 3:
             listarAlugueresEmCurso(loja, stdout);
@@ -237,7 +232,7 @@ int main(void)
                contarEstado(&loja, ESTADO_ALUGADA),
                contarEstado(&loja, ESTADO_MANUTENCAO));
         printf("%d - Balcao (levantamentos e devolucoes)\n", OP_BALCAO);
-        printf("%d - Gestao (frota e precos)\n", OP_GESTAO);
+        printf("%d - Manutencao\n", OP_MANUTENCAO);
         printf("%d - Listagens e estatisticas\n", OP_LISTAGENS);
         printf("%d - Gravar dados\n", OP_GRAVAR);
         printf("%d - Sair\n", OP_SAIR);
@@ -245,14 +240,14 @@ int main(void)
 
         switch (op) {
         case OP_BALCAO:    menuBalcao(&loja); break;
-        case OP_GESTAO:    menuGestao(&loja); break;
+        case OP_MANUTENCAO: menuManutencao(&loja); break;
         case OP_LISTAGENS: menuListagens(&loja); break;
         case OP_GRAVAR:    gravar(&loja); break;
         default: break;
         }
     } while (op != OP_SAIR);
 
-    /* funcionalidade 20: gravar obrigatoriamente ao sair */
+    /* funcionalidade 17: gravar obrigatoriamente ao sair */
     gravar(&loja);
     libertarLoja(&loja);
     return EXIT_SUCCESS;

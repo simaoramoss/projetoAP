@@ -16,14 +16,9 @@ const char *nomeMotivo(char motivo);
 int lerTipo(void);
 
 int contarEstado(const Loja *loja, char estado);
-int contarAtivas(const Loja *loja);
 Bicicleta *procurarBike(Loja *loja, int id);
-Bicicleta *adicionarBike(Loja *loja, int id, int tipo, char estado,
-                         time_t registo, time_t terminus);
+Bicicleta *adicionarBike(Loja *loja, int id, int tipo, char estado, time_t data);
 
-void registarNovaBike(Loja *loja);
-void colocarEmServico(Loja *loja);
-void eliminarBike(Loja *loja);
 void marcarManutencao(Loja *loja);
 void reverterManutencao(Loja *loja);
 

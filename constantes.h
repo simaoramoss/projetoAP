@@ -7,8 +7,8 @@
 
 /* ---------- Personalizacao por grupo ---------- */
 
-/* NN = (soma dos numeros de aluno do grupo) % 100.
-   Grupo de 1 aluno, n. 25197: NN = 25197 % 100 = 97. */
+/* NN = (media arredondada a unidade dos numeros de aluno do grupo) % 100.
+   Grupo de 1 aluno, n. 25197: media = 25197, NN = 25197 % 100 = 97. */
 #define NN 97
 
 /* Numero maximo de bicicletas (nao terminadas) que o negocio pode gerir */
@@ -27,6 +27,8 @@
 #define HORAS_POR_DIA      24
 #define SEGUNDOS_POR_HORA  3600
 #define SEGUNDOS_POR_MINUTO 60
+#define HORA_FIM_DIA       23
+#define MINUTO_FIM_HORA    59
 #define PERCENTAGEM        100.0f
 
 /* ---------- Tipos de bicicleta ---------- */
@@ -41,12 +43,10 @@
 
 /* ---------- Estados de uma bicicleta ---------- */
 
-#define ESTADO_NOVA       'N'
 #define ESTADO_DISPONIVEL 'D'
 #define ESTADO_ALUGADA    'A'
 #define ESTADO_MANUTENCAO 'M'
-#define ESTADO_TERMINADA  'T'
-#define ESTADOS_VALIDOS   "NDAMT"
+#define ESTADOS_VALIDOS   "DAM"
 
 /* ---------- Motivos de manutencao ---------- */
 
@@ -77,10 +77,8 @@
 #define TAM_DATA           20   /* "dd/mm/aaaa hh:mm" + terminador           */
 #define LINHAS_POR_PAGINA  15   /* paginacao das listagens                   */
 #define BLOCO_MEMORIA      20   /* nº de elementos acrescentados no realloc  */
-#define VIDA_UTIL_ANOS     5    /* vida prevista das bikes da frota inicial  */
 #define ANO_MINIMO         2000
 #define ANO_MAXIMO         2100
 #define ANO_BASE_TM        1900 /* struct tm conta os anos a partir de 1900  */
-#define PRECO_MAXIMO       1000.0f
 
 #endif

@@ -5,7 +5,7 @@ Grupo: GR__            (preencher com o nome/numero do grupo)
 Elementos:
   - ________________ (n. de aluno 25197)   (preencher o nome)
 
-NN = (soma dos numeros de aluno) % 100 = 25197 % 100 = 97
+NN = (media arredondada dos numeros de aluno) % 100 = 25197 % 100 = 97
 
 Parametros calculados (iguais aos de constantes.h):
   CAPACIDADE_MAX         = 30 + (97 % 5) x 10 = 30 + 2 x 10 = 50

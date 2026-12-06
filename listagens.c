@@ -47,41 +47,44 @@ static void linhaAluguer(const Aluguer *a, FILE *out)
             nomeEstadoAluguer(a->estado));
 }
 
-/* Funcionalidade 12: lista todas as bicicletas e o estado, com paginacao */
+/* Funcionalidade 10: lista todas as bicicletas e o estado, com paginacao */
 void listarBikes(const Loja *loja, FILE *out)
 {
-    char dEstado[TAM_DATA] = "", dReg[TAM_DATA] = "", dTerm[TAM_DATA] = "";
+    char dEstado[TAM_DATA] = "";
     const Bicicleta *b = NULL;
     int i = 0;
     int continuar = 1;
 
     fprintf(out, "\n=== Bicicletas (%d) ===\n", loja->numBikes);
-    fprintf(out, "%-5s %-9s %-11s %-17s %-11s %-11s %s\n",
-            "N.", "Tipo", "Estado", "Desde", "Registo", "Terminus", "Motivo");
+    fprintf(out, "%-5s %-9s %-11s %-17s %s\n",
+            "N.", "Tipo", "Estado", "Desde", "Motivo");
 
     /* percorrer a frota; parar se o utilizador sair da paginacao */
     for (i = 0; i < loja->numBikes && continuar; i++) {
         b = &loja->bikes[i];
         formatarData(b->dataEstado, dEstado, TAM_DATA, 1);
-        formatarData(b->dataRegisto, dReg, TAM_DATA, 0);
-        formatarData(b->dataTerminus, dTerm, TAM_DATA, 0);
-        fprintf(out, "%-5d %-9s %-11s %-17s %-11s %-11s %s\n",
+        fprintf(out, "%-5d %-9s %-11s %-17s %s\n",
                 b->id, nomeTipo(b->tipo), nomeEstado(b->estado),
-                dEstado, dReg, dTerm, nomeMotivo(b->motivo));
+                dEstado, nomeMotivo(b->motivo));
         /* so pergunta se ainda houver mais bicicletas para mostrar */
         if (i + 1 < loja->numBikes)
             continuar = continuarPagina(out, i + 1);
     }
 }
 
-/* Funcionalidade 13: lista os alugueres iniciados entre duas datas */
-void listarAlugueresIntervalo(const Loja *loja, FILE *out, time_t ini, time_t fim)
+/* Funcionalidade 11: lista os alugueres realizados (levantados) num dia.
+   dia e as 00:00:00 do dia pretendido. */
+void listarAlugueresDia(const Loja *loja, FILE *out, time_t dia)
 {
     const Aluguer *a = NULL;
+    time_t ini = dia;
+    time_t fim = fimDoDia(dia);
+    char data[TAM_DATA] = "";
     int i = 0, total = 0;
     int continuar = 1;
 
-    imprimirIntervalo(out, "Alugueres realizados", ini, fim);
+    formatarData(dia, data, TAM_DATA, 0);
+    fprintf(out, "\n=== Alugueres realizados em %s ===\n", data);
     cabecalhoAlugueres(out);
 
     /* mostrar os alugueres cujo levantamento caia no intervalo */
@@ -96,7 +99,7 @@ void listarAlugueresIntervalo(const Loja *loja, FILE *out, time_t ini, time_t fi
     fprintf(out, "Total: %d aluguer(es).\n", total);
 }
 
-/* Funcionalidade 14: lista os alugueres em curso (bicicletas por devolver) */
+/* Funcionalidade 12: lista os alugueres em curso (bicicletas por devolver) */
 void listarAlugueresEmCurso(const Loja *loja, FILE *out)
 {
     const Aluguer *a = NULL;
@@ -132,7 +135,7 @@ void mostrarTarifario(const Loja *loja, FILE *out)
             HORAS_MIN_DESCONTO);
 }
 
-/* Funcionalidade 15: valor total faturado entre duas datas.
+/* Funcionalidade 13: valor total faturado entre duas datas.
    Conta os alugueres terminados cuja devolucao caia no intervalo. */
 void mostrarFaturacao(const Loja *loja, FILE *out, time_t ini, time_t fim)
 {
@@ -152,7 +155,7 @@ void mostrarFaturacao(const Loja *loja, FILE *out, time_t ini, time_t fim)
     fprintf(out, "Total faturado  : %.2f EUR\n", total);
 }
 
-/* Funcionalidade 16: tipo de bicicleta mais alugado num intervalo.
+/* Funcionalidade 14: tipo de bicicleta mais alugado num intervalo.
    Conta os alugueres nao cancelados iniciados no intervalo. */
 void mostrarTipoMaisAlugado(const Loja *loja, FILE *out, time_t ini, time_t fim)
 {
@@ -187,7 +190,7 @@ void mostrarTipoMaisAlugado(const Loja *loja, FILE *out, time_t ini, time_t fim)
     fprintf(out, " (%d aluguer(es))\n", contagem[maior]);
 }
 
-/* Funcionalidade 18: duracao media, em minutos, dos alugueres terminados
+/* Funcionalidade 15: duracao media, em minutos, dos alugueres terminados
    (geral e por tipo de bicicleta) */
 void mostrarDuracaoMedia(const Loja *loja, FILE *out)
 {
@@ -222,17 +225,4 @@ void mostrarDuracaoMedia(const Loja *loja, FILE *out)
                 "GERAL", somaGeral / quantosGeral, quantosGeral);
     else
         fprintf(out, "%-9s : sem alugueres terminados\n", "GERAL");
-}
-
-/* Gestao de precos: altera o preco/hora e o preco/dia de um tipo */
-void alterarPrecos(Loja *loja)
-{
-    int tipo = TIPO_INVALIDO;
-
-    printf("\n--- Alterar precos ---\n");
-    mostrarTarifario(loja, stdout);
-    tipo = lerTipo();
-    loja->tarifas[tipo].precoHora = lerFloat("Novo preco por hora: ", 0.0f, PRECO_MAXIMO);
-    loja->tarifas[tipo].precoDia = lerFloat("Novo preco por dia: ", 0.0f, PRECO_MAXIMO);
-    printf("Precos do tipo %s atualizados.\n", nomeTipo(tipo));
 }

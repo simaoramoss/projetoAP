@@ -28,8 +28,11 @@ e os três parâmetros do grupo são calculados a partir dele.
 | `constantes.h` | Constantes, incluindo a personalização por grupo |
 | `estruturas.h` | `Bicicleta`, `Aluguer`, `Tarifa`, `Loja` |
 | `utils.c` | Leitura validada, datas, paginação, gravação de listagens |
-| `bicicletas.c` | Frota: registar, colocar em serviço, eliminar, manutenção |
+| `bicicletas.c` | Frota: procura, contagens, manutenção |
 | `alugueres.c` | Levantamento, devolução, cancelamento, regra de preços |
 | `ficheiros.c` | Instalação pelos `.txt` e persistência em binário |
 | `listagens.c` | Listagens, estatísticas e tarifário |
-| `main.c` | Menus |
+| `main.c` | Menus (balcão, manutenção, listagens) |
+
+Se já correste uma versão anterior do programa, apaga os `.dat` antes de testar
+esta (o formato dos binários mudou com a atualização do enunciado).

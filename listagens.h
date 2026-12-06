@@ -10,12 +10,11 @@
 #include "estruturas.h"
 
 void listarBikes(const Loja *loja, FILE *out);
-void listarAlugueresIntervalo(const Loja *loja, FILE *out, time_t ini, time_t fim);
+void listarAlugueresDia(const Loja *loja, FILE *out, time_t dia);
 void listarAlugueresEmCurso(const Loja *loja, FILE *out);
 void mostrarTarifario(const Loja *loja, FILE *out);
 void mostrarFaturacao(const Loja *loja, FILE *out, time_t ini, time_t fim);
 void mostrarTipoMaisAlugado(const Loja *loja, FILE *out, time_t ini, time_t fim);
 void mostrarDuracaoMedia(const Loja *loja, FILE *out);
-void alterarPrecos(Loja *loja);
 
 #endif
